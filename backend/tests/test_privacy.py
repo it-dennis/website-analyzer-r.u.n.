@@ -99,3 +99,11 @@ def test_fetch_error_returns_error_result(mock_http):
     mock_http(lambda req: (_ for _ in ()).throw(httpx.ConnectError("boom")))
     r = asyncio.run(privacy.analyze("https://example.com"))
     assert r.error and r.score == 0
+
+
+def test_sourcepoint_and_snigel_detected(mock_http):
+    legal = '<a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a>'
+    sp = f'<head><script src="https://www.googletagmanager.com/gtm.js"></script></head><body>{legal}<div id="sp_message_container_1"></div></body>'
+    assert "Sourcepoint" in checks(analyze(mock_http, sp))["Einwilligung (Cookie-Banner)"].value
+    sn = f'<head><script src="https://www.googletagmanager.com/gtm.js"></script><script>window.FAST_CMP_QUEUE=[]</script></head><body>{legal}</body>'
+    assert checks(analyze(mock_http, sn))["Einwilligung (Cookie-Banner)"].status == "pass"

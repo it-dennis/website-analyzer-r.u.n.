@@ -74,7 +74,24 @@ CMP_MARKERS = {
     "iubenda.com": "iubenda",
     "didomi.io": "Didomi",
     "trustarc.com": "TrustArc",
-    "klaro": "Klaro",
+    "klaro.js": "Klaro",
+    "klaro-": "Klaro",
+    "sp_message_container": "Sourcepoint",
+    "sourcepoint": "Sourcepoint",
+    "privacy-mgmt.com": "Sourcepoint",
+    "consensu.org": "IAB-TCF-Consent",
+    "__tcfapi": "IAB-TCF-Consent",
+    "fast_cmp": "Snigel CMP",
+    "snigel": "Snigel CMP",
+    "cookiepro": "CookiePro",
+    "axept.io": "Axeptio",
+    "commandersact": "Commanders Act",
+    "trustcommander": "Commanders Act",
+    "data-cookieconsent": "Cookie-Banner",
+    "cookiebanner": "Cookie-Banner",
+    "cookie-banner": "Cookie-Banner",
+    "cookie_banner": "Cookie-Banner",
+    "hs-eu-cookie": "HubSpot Cookie-Banner",
     "borlabs": "Borlabs Cookie",
     "complianz": "Complianz",
     "cookie-notice": "Cookie Notice",
@@ -131,14 +148,9 @@ def find_third_parties(soup: BeautifulSoup) -> dict[str, tuple[str, str]]:
 
 
 def find_consent_tool(soup: BeautifulSoup, html_lower: str) -> str | None:
-    resources = " ".join(
-        str(el.get(a, "")) for t, a in (("script", "src"), ("link", "href"), ("iframe", "src")) for el in soup.find_all(t)
-    ).lower()
-    haystack = resources + " " + " ".join(
-        " ".join(el.get("class") or []) + " " + (el.get("id") or "") for el in soup.find_all(["div", "section", "aside", "script"])
-    ).lower() + " " + " ".join(s.get_text()[:3000] for s in soup.find_all("script") if not s.get("src")).lower()
+    """Sucht bekannte Einwilligungslösungen im gesamten HTML (Scripts, Klassen, Inline-Konfiguration)."""
     for marker, name in CMP_MARKERS.items():
-        if marker in haystack:
+        if marker in html_lower:
             return name
     return None
 
