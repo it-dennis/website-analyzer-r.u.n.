@@ -1,5 +1,5 @@
 import { useState, MouseEvent, ReactNode } from 'react';
-import { Search, ShieldCheck, FileBarChart2, BookText, AlertCircle, Gauge, ArrowLeft } from 'lucide-react';
+import { Search, ShieldCheck, FileBarChart2, BookText, AlertCircle, Gauge, ArrowLeft, Lock } from 'lucide-react';
 import { analyzeUrl } from './api';
 import { AnalysisResult } from './types';
 import { usePage } from './route';
@@ -121,11 +121,11 @@ export default function App() {
               </p>
               <h1 className="text-4xl sm:text-5xl leading-[1.1] text-ink">Ihre Website, in Sekunden analysiert</h1>
               <p className="text-neutral-400 max-w-lg leading-relaxed">
-                R.U.N. prüft Ladezeit, Suchmaschinen-Tauglichkeit, Sicherheit und Inhalt Ihrer Seite und zeigt, wo sie Tempo verliert.
+                R.U.N. prüft Ladezeit, Suchmaschinen-Tauglichkeit, Sicherheit, Inhalt und Datenschutz Ihrer Seite und zeigt, wo sie Tempo verliert.
               </p>
               <UrlInput onSubmit={handleAnalyze} loading={loading} initialValue={initialUrl} />
               <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-neutral-500">
-                {[[Search, 'SEO'], [FileBarChart2, 'Performance'], [ShieldCheck, 'Sicherheit'], [BookText, 'Content']].map(([Icon, label]) => {
+                {[[Search, 'SEO'], [FileBarChart2, 'Performance'], [ShieldCheck, 'Sicherheit'], [BookText, 'Content'], [Lock, 'Datenschutz']].map(([Icon, label]) => {
                   const I = Icon as typeof Search;
                   return <li key={label as string} className="flex items-center gap-1.5"><I size={14} className="text-accent" /> {label as string}</li>;
                 })}
@@ -201,6 +201,7 @@ export default function App() {
                       { label: 'Performance', score: result.performance.score ?? null },
                       { label: 'Sicherheit', score: result.security.score },
                       { label: 'Content', score: result.content.score },
+                      { label: 'Datenschutz', score: result.privacy.score },
                     ].map(({ label, score }) => (
                       <div key={label} className="flex items-center gap-2">
                         <span className="w-24 text-right text-xs text-neutral-400">{label}</span>
@@ -249,6 +250,10 @@ export default function App() {
               <SectionCard title="Content" icon={<BookText size={17} />} score={result.content.score} error={result.content.error}>
                 <ContentSection data={result.content} />
               </SectionCard>
+
+              <SectionCard title="Datenschutz" icon={<Lock size={17} />} score={result.privacy.score} error={result.privacy.error}>
+                <CheckList checks={result.privacy.checks} />
+              </SectionCard>
             </div>
 
             {/* Recommendations Summary */}
@@ -257,6 +262,7 @@ export default function App() {
                 ...result.seo.checks,
                 ...result.security.checks,
                 ...result.content.checks,
+                ...result.privacy.checks,
               ].filter(c => (c.status === 'fail' || c.status === 'warning') && c.recommendation);
               if (!allRecs.length) return null;
               return (

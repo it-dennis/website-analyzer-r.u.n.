@@ -4,14 +4,14 @@ import time
 import httpx
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from .schemas import (AnalysisRequest, AnalysisResult, SEOResult, PerformanceResult, SecurityResult, ContentResult,
+from .schemas import (AnalysisRequest, AnalysisResult, SEOResult, PerformanceResult, SecurityResult, ContentResult, PrivacyResult,
                       SubscribeRequest, ReportRequest)
 from .rate_limit import rate_limit, _client_ip
 from .limits import RateLimiter
 from .solutions import build_findings
 from . import brevo, newsletter, report_pdf
 from .safe_url import assert_safe_url, safe_client, UnsafeURLError
-from .analyzer import seo, performance, security, content
+from .analyzer import seo, performance, security, content, privacy
 
 router = APIRouter(prefix="/api")
 
@@ -24,13 +24,14 @@ _cache: dict[str, tuple[float, AnalysisResult]] = {}
 CACHE_S = 900
 
 
-def _overall_score(s: SEOResult, p: PerformanceResult, sec: SecurityResult, c: ContentResult) -> int:
+def _overall_score(s: SEOResult, p: PerformanceResult, sec: SecurityResult, c: ContentResult, pr: PrivacyResult) -> int:
     perf_score = p.score if p.score is not None else 50
     return round(
-        s.score * 0.35
-        + perf_score * 0.35
-        + sec.score * 0.20
+        s.score * 0.30
+        + perf_score * 0.30
+        + sec.score * 0.15
         + c.score * 0.10
+        + pr.score * 0.15
     )
 
 
@@ -81,6 +82,7 @@ async def _run(url: str) -> AnalysisResult:
         performance.analyze(url),
         security.analyze(url),
         content.analyze(url),
+        privacy.analyze(url),
         return_exceptions=True,
     )
 
@@ -88,17 +90,19 @@ async def _run(url: str) -> AnalysisResult:
     perf_r = results[1] if not isinstance(results[1], Exception) else PerformanceResult(score=None, metrics=[], strategy="mobile", error=str(results[1]))
     sec_r = results[2] if not isinstance(results[2], Exception) else SecurityResult(score=0, checks=[], error=str(results[2]))
     cont_r = results[3] if not isinstance(results[3], Exception) else ContentResult(score=0, checks=[], error=str(results[3]))
+    priv_r = results[4] if not isinstance(results[4], Exception) else PrivacyResult(score=0, checks=[], error=str(results[4]))
 
     response_ms = round((time.monotonic() - t0) * 1000)
 
     out = AnalysisResult(
         url=url,
         http_status=http_status,
-        overall_score=_overall_score(seo_r, perf_r, sec_r, cont_r),
+        overall_score=_overall_score(seo_r, perf_r, sec_r, cont_r, priv_r),
         seo=seo_r,
         performance=perf_r,
         security=sec_r,
         content=cont_r,
+        privacy=priv_r,
         analyzed_at=datetime.now(timezone.utc).isoformat(),
         response_time_ms=response_ms,
     )

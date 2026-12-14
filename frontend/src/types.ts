@@ -58,6 +58,13 @@ export interface ContentResult {
   error?: string;
 }
 
+export interface PrivacyResult {
+  score: number;
+  third_party_services: string[];
+  checks: Check[];
+  error?: string;
+}
+
 export interface AnalysisResult {
   url: string;
   overall_score: number;
@@ -65,6 +72,7 @@ export interface AnalysisResult {
   performance: PerformanceResult;
   security: SecurityResult;
   content: ContentResult;
+  privacy: PrivacyResult;
   analyzed_at: string;
   response_time_ms?: number;
   http_status?: number;

@@ -4,7 +4,7 @@
 
 # R.U.N. – Rapid URL Navigator
 
-Website-Checker: URL eingeben, in Sekunden ein Bericht zu SEO, Performance, Sicherheit und Content. Export als PDF oder Markdown.
+Website-Checker: URL eingeben, in Sekunden ein Bericht zu SEO, Performance, Sicherheit, Content und Datenschutz. Export als PDF oder Markdown.
 
 Ein Projekt der [Dennis Rapp IT-Agency](https://dennisrapp.com). Lizenz: [GNU GPL v3](LICENSE).
 
@@ -16,10 +16,13 @@ Ein Projekt der [Dennis Rapp IT-Agency](https://dennisrapp.com). Lizenz: [GNU GP
 
 | Bereich | Gewicht | Prüfungen |
 |---|---|---|
-| SEO | 35 % | Title, Meta-Description, H1, `robots.txt`, `sitemap.xml`, Canonical, Open Graph, `lang`, Viewport, Alt-Texte, JSON-LD |
-| Performance | 35 % | Google PageSpeed (mobil): Scores sowie FCP, LCP, TBT, CLS, Speed Index |
-| Sicherheit | 20 % | HTTPS, HTTP→HTTPS-Weiterleitung, SSL-Zertifikat (Gültigkeit, Ablauf), HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, CSP |
+| SEO | 30 % | Title, Meta-Description, H1, `robots.txt`, `sitemap.xml`, Canonical, Open Graph, `lang`, Viewport, Alt-Texte, JSON-LD |
+| Performance | 30 % | Google PageSpeed (mobil): Scores sowie FCP, LCP, TBT, CLS, Speed Index |
+| Sicherheit | 15 % | HTTPS, HTTP→HTTPS-Weiterleitung, SSL-Zertifikat (Gültigkeit, Ablauf), HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, CSP |
 | Content | 10 % | Textmenge, Überschriftenstruktur, Alt-Texte, interne und externe Links |
+| Datenschutz | 15 % | Tracker und Werbe-Pixel, Drittanbieter-Einbindungen (Google Fonts, Karten, Videos), Einwilligungslösung (Cookie-Banner, erkannt u. a. Cookiebot, Usercentrics, Borlabs, Complianz, Cockpit Legal), Cookies beim ersten Aufruf, Impressum- und Datenschutz-Link |
+
+Der Datenschutz-Check liest nur das ausgelieferte HTML. Er prüft nicht, ob Dienste vor der Einwilligung tatsächlich blockiert werden, und ersetzt keine Rechtsberatung. Dienste, die laut Consent-Lösung erst nach Zustimmung geladen werden (z. B. `data-service`-Platzhalter), gelten als abgesichert.
 
 Jeder Check ergibt `pass` (2 Punkte), `warning` (1) oder `fail` (0); `info` zählt nicht. Der Bereichsscore ist der Punkteanteil in Prozent, der Gesamtscore die gewichtete Summe. Ist keine Performance-Messung verfügbar, geht dafür 50 in den Gesamtscore ein.
 
@@ -130,7 +133,7 @@ backend/app/
   safe_url.py        SSRF-Schutz
   rate_limit.py      Rate-Limiting
   schemas.py         Pydantic-Modelle
-  analyzer/          seo.py, performance.py, security.py, content.py
+  analyzer/          seo.py, performance.py, security.py, content.py, privacy.py
 backend/tests/       pytest-Tests (offline)
 frontend/src/
   App.tsx, api.ts, types.ts

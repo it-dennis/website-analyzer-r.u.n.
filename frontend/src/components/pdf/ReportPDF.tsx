@@ -68,6 +68,7 @@ export default function ReportPDF({ data }: { data: AnalysisResult }) {
     ...data.seo.checks,
     ...data.security.checks,
     ...data.content.checks,
+    ...data.privacy.checks,
   ].filter(c => c.status === 'fail' || c.status === 'warning').filter(c => c.recommendation);
 
   return (
@@ -96,6 +97,7 @@ export default function ReportPDF({ data }: { data: AnalysisResult }) {
             { label: 'Performance', score: data.performance.score ?? 0 },
             { label: 'Sicherheit', score: data.security.score },
             { label: 'Content', score: data.content.score },
+            { label: 'Datenschutz', score: data.privacy.score },
           ].map(s => (
             <View key={s.label} style={styles.scoreCard}>
               <Text style={[styles.scoreCardNum, { color: scoreColor(s.score) }]}>{s.score}</Text>
@@ -196,6 +198,9 @@ export default function ReportPDF({ data }: { data: AnalysisResult }) {
           </View>
         </View>
         {data.content.checks.map((c, i) => <CheckItem key={i} check={c} />)}
+
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>Datenschutz · Score: {data.privacy.score}/100</Text>
+        {data.privacy.checks.map((c, i) => <CheckItem key={i} check={c} />)}
 
         <View style={styles.promo} wrap={false}>
           <Text style={styles.promoKicker}>Dennis Rapp IT-Agency</Text>

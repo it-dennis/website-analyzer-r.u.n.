@@ -64,6 +64,13 @@ class ContentResult(BaseModel):
     error: Optional[str] = None
 
 
+class PrivacyResult(BaseModel):
+    score: int
+    third_party_services: List[str] = []
+    checks: List[Check] = []
+    error: Optional[str] = None
+
+
 class Solution(BaseModel):
     fix: str      # was Dennis Rapp IT konkret macht
     effort: str   # grobe Aufwandsstufe, kein Preis
@@ -98,6 +105,7 @@ class AnalysisResult(BaseModel):
     performance: PerformanceResult
     security: SecurityResult
     content: ContentResult
+    privacy: PrivacyResult
     analyzed_at: str
     response_time_ms: Optional[int] = None
     http_status: Optional[int] = None

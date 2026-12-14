@@ -12,7 +12,7 @@ QUICK = "Schnell erledigt (ca. bis 1 Std.)"
 MEDIUM = "Überschaubar (ca. 1–4 Std.)"
 LARGE = "Größeres Paket (Preis nach Sichtung)"
 
-SEC, VIS, SITE, SPEED = "Sicherheit", "Sichtbarkeit", "Inhalt & Aufbau", "Tempo"
+SEC, VIS, SITE, SPEED, PRIV = "Sicherheit", "Sichtbarkeit", "Inhalt & Aufbau", "Tempo", "Datenschutz"
 
 # Name des Checks -> (Bereich, Lösung, Aufwand, Risiko-Gewicht 1-3)
 MAP = {
@@ -38,6 +38,11 @@ MAP = {
     "Strukturierte Daten (JSON-LD)": (VIS, "Strukturierte Daten für Firma und Angebot einbauen (z. B. lokale Suche).", QUICK, 1),
     "Textmenge": (SITE, "Inhalte gemeinsam mit Dir ausbauen, damit die Seite für Besucher und Suche genug bietet.", LARGE, 1),
     "Überschriftenstruktur": (SITE, "Inhalte sauber in Abschnitte gliedern.", QUICK, 1),
+    "Tracking & Werbung": (PRIV, "Tracker erst nach Einwilligung laden lassen oder durch eine datensparsame Alternative ersetzen.", MEDIUM, 3),
+    "Externe Drittanbieter-Inhalte": (PRIV, "Schriften lokal einbinden, Karten und Videos erst nach Klick laden (2-Klick-Lösung).", MEDIUM, 2),
+    "Einwilligung (Cookie-Banner)": (PRIV, "Consent-Lösung einrichten, die Tracker und Drittanbieter bis zur Zustimmung blockiert.", MEDIUM, 3),
+    "Impressum-Link": (PRIV, "Impressum ergänzen und im Footer jeder Seite verlinken.", QUICK, 3),
+    "Datenschutzerklärung-Link": (PRIV, "Datenschutzerklärung ergänzen und im Footer jeder Seite verlinken.", QUICK, 3),
     "Interne Verlinkung": (SITE, "Seiten sinnvoll untereinander verlinken.", QUICK, 1),
 }
 
@@ -55,7 +60,7 @@ def _finding(area: str, name: str, status: str, value, rec, sol: tuple) -> Findi
 def build_findings(r: AnalysisResult) -> List[Finding]:
     out: List[Finding] = []
     seen = set()  # gleiche Maßnahme nur einmal listen (z. B. Alt-Texte stecken in SEO und Inhalt)
-    for group in (r.security.checks, r.seo.checks, r.content.checks):
+    for group in (r.security.checks, r.seo.checks, r.content.checks, r.privacy.checks):
         for c in group:
             if c.status not in ("fail", "warning"):
                 continue

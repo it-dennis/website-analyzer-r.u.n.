@@ -30,6 +30,7 @@ function generateMarkdown(data: AnalysisResult): string {
 | Performance | ${data.performance.score ?? 'N/A'}/100 ${data.performance.score !== undefined ? scoreLabel(data.performance.score) : ''} |
 | Sicherheit | ${data.security.score}/100 ${scoreLabel(data.security.score)} |
 | Content | ${data.content.score}/100 ${scoreLabel(data.content.score)} |
+| Datenschutz | ${data.privacy.score}/100 ${scoreLabel(data.privacy.score)} |
 
 ---
 
@@ -73,9 +74,15 @@ ${checks(data.content.checks)}
 
 ---
 
+## Datenschutz
+
+${checks(data.privacy.checks)}
+
+---
+
 ## Handlungsempfehlungen
 
-${[...data.seo.checks, ...data.security.checks, ...data.content.checks]
+${[...data.seo.checks, ...data.security.checks, ...data.content.checks, ...data.privacy.checks]
   .filter(c => (c.status === 'fail' || c.status === 'warning') && c.recommendation)
   .map((c, i) => `${i + 1}. **${c.name}:** ${c.recommendation}`)
   .join('\n')}

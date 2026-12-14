@@ -30,8 +30,8 @@ def test_successful_analysis(mock_http, monkeypatch):
     assert j["http_status"] == 200
     assert j["seo"]["score"] == 100 and j["security"]["score"] == 100
     assert j["performance"]["score"] == 90
-    # seo*.35 + perf*.35 + security*.20 + content*.10
-    assert j["overall_score"] == round(35 + 31.5 + 20 + j["content"]["score"] * 0.1)
+    # seo*.30 + perf*.30 + security*.15 + content*.10 + privacy*.15
+    assert j["overall_score"] == round(30 + 27 + 15 + j["content"]["score"] * 0.1 + j["privacy"]["score"] * 0.15)
 
 
 def test_one_failing_analyzer_does_not_break_the_rest(mock_http, monkeypatch):
@@ -57,7 +57,7 @@ def test_missing_performance_counts_as_50(mock_http, monkeypatch):
     monkeypatch.setattr(security, "_get_ssl_info", lambda h: SSL_OK)
     j = analyze("https://example.com").json()
     assert j["performance"]["score"] is None
-    expected = round(j["seo"]["score"] * 0.35 + 50 * 0.35 + j["security"]["score"] * 0.2 + j["content"]["score"] * 0.1)
+    expected = round(j["seo"]["score"] * 0.30 + 50 * 0.30 + j["security"]["score"] * 0.15 + j["content"]["score"] * 0.1 + j["privacy"]["score"] * 0.15)
     assert j["overall_score"] == expected
 
 

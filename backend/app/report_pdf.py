@@ -67,7 +67,7 @@ def build(r: AnalysisResult, domain: str) -> bytes:
     pdf.set_font("Helvetica", "", 11)
     pdf.set_text_color(*INK)
     perf = r.performance.score
-    parts = [f"Sicherheit {r.security.score}", f"Sichtbarkeit {r.seo.score}", f"Inhalt {r.content.score}",
+    parts = [f"Sicherheit {r.security.score}", f"Sichtbarkeit {r.seo.score}", f"Inhalt {r.content.score}", f"Datenschutz {r.privacy.score}",
              f"Tempo {perf if perf is not None else '-'}"]
     pdf.multi_cell(0, 6, align="L", text=_t("von 100 Punkten gesamt\n" + "   |   ".join(parts)), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
